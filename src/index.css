@@ -1,0 +1,14 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #0e0e11;
+  color: #fff;
+}
+
+button {
+  font: inherit;
+}
