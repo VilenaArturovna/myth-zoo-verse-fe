@@ -1,0 +1,28 @@
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  row-gap: 8px;
+  min-width: 0;
+  padding: 20px 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  font-family: var(--font-sans);
+  overflow-wrap: anywhere;
+}
+.stat-card[data-theme="lavender"] { background: var(--lavender); }
+.stat-card-title { font-size: 14px; font-weight: 600; line-height: 1.5; letter-spacing: 0; color: var(--muted-foreground); }
+.stat-card-value { font-size: clamp(24px, 4vw, 36px); font-weight: 600; line-height: 1.25; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
+.stat-card-caption { max-width: calc(100% - 80px); font-size: 13px; line-height: 1.5; color: var(--muted-foreground); }
+@media (max-width: 480px) {
+  .stat-card { padding: 16px; }
+  .stat-card-caption { max-width: calc(100% - 40px); }
+  .stat-card .stat-card-sprig { right: 2px; width: 52px; height: 32px; }
+}
+
+/* Reserve caption width beside the sprig; keep the image below the numeric row. */
+.stat-card-sprig { position: absolute; right: 8px; bottom: 0; width: 88px; height: 44px; object-fit: contain; pointer-events: none; }
