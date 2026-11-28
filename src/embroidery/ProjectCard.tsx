@@ -5,9 +5,13 @@ import { Button } from '@/components/ui/button';
 import { StitchInput } from '@/components/ui/stitch-input';
 import { usePinEmbroideryProjectMutation } from './api';
 import { embroideryError, formatEntryDate, formatNormalizedStitches, statusNames, type ProjectListItem } from './model';
-import { ProjectCover } from './ProjectCover';
 
-export function ProjectCard({ project }: { project: ProjectListItem }) {
+function CardCover({ url, title, onError }: { url: string; title: string; onError?: () => void }) {
+  const [failed, setFailed] = useState(false);
+  return failed ? <div className="embroidery-cover"><span>{title}</span></div> : <div className="embroidery-cover embroidery-cover-image"><img src={url} alt={`Обложка вышивки «${title}»`} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => { setFailed(true); onError?.(); }} /></div>;
+}
+
+export function ProjectCard({ project, onThumbnailError }: { project: ProjectListItem; onThumbnailError?: () => void }) {
   const [patch, mutation] = usePinEmbroideryProjectMutation();
   const [error, setError] = useState('');
   const [position, setPosition] = useState<string | null>(null);
@@ -20,9 +24,8 @@ export function ProjectCard({ project }: { project: ProjectListItem }) {
     catch (error) { setError(embroideryError(error)); }
   }
   return <article className="embroidery-card">
-    {project.cover && <ProjectCover projectId={project.id} coverId={project.cover.id} title={project.title} />}
     <Link to={`/embroidery/projects/${encodeURIComponent(project.id)}`} className="embroidery-card-link">
-      {!project.cover && <div className="embroidery-cover"><span>{project.title}</span></div>}
+      {project.coverThumbnailUrl ? <CardCover key={project.coverThumbnailUrl} url={project.coverThumbnailUrl} title={project.title} onError={onThumbnailError} /> : <div className="embroidery-cover"><span>{project.title}</span></div>}
       <div className="embroidery-card-info">
         <span className="embroidery-status">{statusNames[project.status]}{project.isPinned && ' · Закреплена'}</span>
         <h2>{project.title}</h2>

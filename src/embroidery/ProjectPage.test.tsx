@@ -1,3 +1,4 @@
+import { statisticsFixture, forecastFixture } from './testFixtures';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { configureStore } from '@reduxjs/toolkit';
@@ -30,7 +31,12 @@ beforeEach(() => {
   mocks.request.mockImplementation(async (url: string, options: RequestInit) => {
     const path = url.split('?')[0];
     const method = options.method;
+    if (url.includes('/statistics?')) return statisticsFixture;
+    if (url.includes('/forecast?')) return forecastFixture;
+    if (/\/entries\?/.test(url)) return { data: [], total: 0, page: 1, limit: 24 };
     if (method === 'GET') {
+      if (path.endsWith('/cover')) return null;
+      if (path.endsWith('/photos')) return { data: [] };
       if (path.endsWith('/progress')) return progress;
       if (path.endsWith('/status-events')) return history;
       if (path.endsWith('/my/summary')) return { counts: { planned: 0, inProgress: 1, paused: 0, abandoned: 0, completed: 0 }, freeLimits: { planned: 5, inProgress: 5, paused: 5, abandoned: 5, completed: null }, hasPremium: false };
@@ -72,7 +78,7 @@ describe('owner project page', () => {
     for (const text of ['Крест', 'Аида', '18.2500', 'Электронная', 'Тихий лес', 'Личные подробности', 'По стежкам']) expect(screen.getByText(text)).toBeInTheDocument();
     expect(screen.getByText(/Вышито: 1\s200 норм/)).toBeInTheDocument(); expect(screen.getByText(/Плановый объём: 4\s800 норм/)).toBeInTheDocument();
     expect(mocks.request.mock.calls.map(([url]) => url)).toEqual(expect.arrayContaining(['/embroidery/projects/p1', '/embroidery/projects/p1/status-events', `/embroidery/projects/p1/progress?${new URLSearchParams({ timeZone: userTimeZone() })}`]));
-    expect(mocks.request.mock.calls.some(([url]) => /statistics|forecast/.test(url))).toBe(false);
+    expect(mocks.request.mock.calls.some(([url]) => /\/statistics\?/.test(url))).toBe(true);
   });
   it('omits absent fields while retaining explicit zero plans', async () => {
     project = { ...base, designer: null, article: null, technique: null, fabricType: null, fabricCount: null, chartWidth: null, chartHeight: null, description: null, notes: null, patternType: null };
@@ -205,7 +211,7 @@ describe('status history and historical completion', () => {
     const modal = await dialog('Изменить дату'); fill('Фактическая дата', '2020-01-09'); fireEvent.click(within(modal).getByRole('button', { name: 'Сохранить дату' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(mutations()[0][0]).toBe('/embroidery/projects/p1/status-events/e0'); expect(body()).toEqual({ effectiveDate: '2020-01-09', timeZone: userTimeZone() });
-    await waitFor(() => expect(mocks.request.mock.calls.slice(before).filter(([, options]) => options.method === 'GET')).toHaveLength(5));
+    await waitFor(() => expect(mocks.request.mock.calls.slice(before).filter(([, options]) => options.method === 'GET')).toHaveLength(8));
     expect(mocks.request.mock.calls.slice(before).map(([url]) => url)).toEqual(expect.arrayContaining(['/embroidery/projects/p1', '/embroidery/projects/p1/status-events', '/embroidery/projects/my/summary'])); summarySubscription.unsubscribe(); listSubscription.unsubscribe();
   });
   it('keeps chronology errors and the entered event date visible without changing the history', async () => {

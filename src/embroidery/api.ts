@@ -1,10 +1,46 @@
 import { api } from '@/app/api';
 import type { CreateProject, Designer, ListParams, Page, Project, ProjectListItem, ProjectSummary } from './model';
 import type { PatchProject, ProgressResponse, StatusDate, StatusEvent, TransitionTarget } from './lifecycle';
+import type { Entry, EntryInput } from './diaryModel';
+import type { ForecastResponse, StatisticsParams, StatisticsResponse } from './analyticsModel';
+import { signPhoto, type CoverType, type Photo, type SignedPhoto } from './photoModel';
 
-const projectTags = (id: string) => ['EmbroideryProjects' as const, { type: 'EmbroideryProject' as const, id }];
+const projectTags = (id: string) => ['EmbroideryProjects' as const, { type: 'EmbroideryProject' as const, id }, { type: 'EmbroideryProjects' as const, id: 'statistics' }];
+const imageTags = (id: string) => ['EmbroideryProjects' as const, { type: 'EmbroideryProject' as const, id }, { type: 'EmbroideryImages' as const, id }];
 
 export const embroideryApi = api.injectEndpoints({ endpoints: builder => ({
+  embroideryEntries: builder.query<Page<Entry>, { id: string; page: number }>({
+    query: ({ id, page }) => ({ url: `/embroidery/projects/${encodeURIComponent(id)}/entries?${new URLSearchParams({ page: String(page), limit: '24' })}`, protected: true }),
+    providesTags: (_data, _error, { id }) => [{ type: 'EmbroideryProject', id }],
+  }),
+  embroideryEntry: builder.query<Entry, { id: string; entryId: string }>({
+    query: ({ id, entryId }) => ({ url: `/embroidery/projects/${encodeURIComponent(id)}/entries/${encodeURIComponent(entryId)}`, protected: true }),
+    providesTags: (_data, _error, { id }) => [{ type: 'EmbroideryProject', id }],
+  }),
+  createEmbroideryEntry: builder.mutation<Entry, { id: string; input: EntryInput }>({
+    query: ({ id, input }) => ({ url: `/embroidery/projects/${encodeURIComponent(id)}/entries`, body: input, protected: true }),
+    invalidatesTags: (result, _error, { id }) => result ? projectTags(id) : [],
+  }),
+  updateEmbroideryEntry: builder.mutation<Entry, { id: string; entryId: string; input: EntryInput }>({
+    query: ({ id, entryId, input }) => ({ url: `/embroidery/projects/${encodeURIComponent(id)}/entries/${encodeURIComponent(entryId)}`, method: 'PATCH', body: input, protected: true }),
+    invalidatesTags: (result, _error, { id }) => result ? projectTags(id) : [],
+  }),
+  deleteEmbroideryEntry: builder.mutation<void, { id: string; entryId: string; timeZone: string }>({
+    query: ({ id, entryId, timeZone }) => ({ url: `/embroidery/projects/${encodeURIComponent(id)}/entries/${encodeURIComponent(entryId)}?${new URLSearchParams({ timeZone })}`, method: 'DELETE', protected: true }),
+    invalidatesTags: (_result, error, { id }) => error ? [] : projectTags(id),
+  }),
+  embroideryProjectStatistics: builder.query<StatisticsResponse, { id: string; params: StatisticsParams }>({
+    query: ({ id, params }) => ({ url: `/embroidery/projects/${encodeURIComponent(id)}/statistics?${new URLSearchParams({ ...params })}`, protected: true }),
+    providesTags: (_data, _error, { id }) => [{ type: 'EmbroideryProject', id }],
+  }),
+  myEmbroideryStatistics: builder.query<StatisticsResponse, StatisticsParams>({
+    query: params => ({ url: `/embroidery/statistics/my?${new URLSearchParams({ ...params })}`, protected: true }),
+    providesTags: [{ type: 'EmbroideryProjects', id: 'statistics' }],
+  }),
+  embroideryProjectForecast: builder.query<ForecastResponse, { id: string; timeZone: string }>({
+    query: ({ id, timeZone }) => ({ url: `/embroidery/projects/${encodeURIComponent(id)}/forecast?${new URLSearchParams({ timeZone })}`, protected: true }),
+    providesTags: (_data, _error, { id }) => [{ type: 'EmbroideryProject', id }],
+  }),
   embroideryProjects: builder.query<Page<ProjectListItem>, ListParams>({
     query: params => ({ url: `/embroidery/projects/my?${new URLSearchParams(Object.entries(params).filter(([, value]) => value !== undefined && value !== '').map(([key, value]) => [key, String(value)]))}`, protected: true }),
     providesTags: ['EmbroideryProjects'],
@@ -42,9 +78,34 @@ export const embroideryApi = api.injectEndpoints({ endpoints: builder => ({
     query: ({ id, eventId, input }) => ({ url: `/embroidery/projects/${encodeURIComponent(id)}/status-events/${encodeURIComponent(eventId)}`, method: 'PATCH', body: input, protected: true }),
     invalidatesTags: (result, _error, { id }) => result ? projectTags(id) : [],
   }),
-  embroideryCover: builder.query<{ id: string; thumbnailUrl: string; expiresIn: number } | null, { projectId: string; coverId: string }>({
-    query: ({ projectId }) => ({ url: `/embroidery/projects/${encodeURIComponent(projectId)}/cover`, protected: true }),
+  embroideryCover: builder.query<SignedPhoto | null, string>({
+    query: id => ({ url: `/embroidery/projects/${encodeURIComponent(id)}/cover`, protected: true }),
+    transformResponse: (photo: Photo | null) => photo ? signPhoto(photo) : null,
     keepUnusedDataFor: 60,
+    providesTags: (_data, _error, id) => [{ type: 'EmbroideryImages', id }],
+  }),
+  embroideryPhotos: builder.query<{ data: SignedPhoto[] }, string>({
+    query: id => ({ url: `/embroidery/projects/${encodeURIComponent(id)}/photos`, protected: true }),
+    transformResponse: (result: { data: Photo[] }) => ({ data: result.data.map(photo => signPhoto(photo)) }),
+    keepUnusedDataFor: 60,
+    providesTags: (_data, _error, id) => [{ type: 'EmbroideryImages', id }],
+  }),
+  uploadEmbroideryImage: builder.mutation<SignedPhoto, { id: string; target: 'cover' | 'photos'; file: File; type?: CoverType }>({
+    query: ({ id, target, file, type }) => {
+      const body = new FormData(); body.append('file', file); if (target === 'cover' && type) body.append('type', type);
+      return { url: `/embroidery/projects/${encodeURIComponent(id)}/${target}`, method: 'POST', body, protected: true };
+    },
+    transformResponse: (photo: Photo) => signPhoto(photo),
+    invalidatesTags: (result, _error, { id }) => result ? imageTags(id) : [],
+  }),
+  changeEmbroideryCoverType: builder.mutation<SignedPhoto, { id: string; type: CoverType }>({
+    query: ({ id, type }) => ({ url: `/embroidery/projects/${encodeURIComponent(id)}/cover`, method: 'PATCH', body: { type }, protected: true }),
+    transformResponse: (photo: Photo) => signPhoto(photo),
+    invalidatesTags: (result, _error, { id }) => result ? imageTags(id) : [],
+  }),
+  deleteEmbroideryImage: builder.mutation<void, { id: string; photoId?: string }>({
+    query: ({ id, photoId }) => ({ url: `/embroidery/projects/${encodeURIComponent(id)}/${photoId ? `photos/${encodeURIComponent(photoId)}` : 'cover'}`, method: 'DELETE', protected: true }),
+    invalidatesTags: (_result, error, { id }) => error ? [] : imageTags(id),
   }),
   createEmbroideryProject: builder.mutation<Project, CreateProject>({
     query: body => ({ url: '/embroidery/projects', body, protected: true }),
@@ -67,4 +128,4 @@ export const embroideryApi = api.injectEndpoints({ endpoints: builder => ({
     invalidatesTags: result => result ? ['EmbroideryDesigners'] : [],
   }),
 }) });
-export const { useEmbroideryProjectsQuery, useEmbroideryProjectSummaryQuery, useEmbroideryProjectQuery, useEmbroideryProgressQuery, useEmbroideryStatusEventsQuery, useUpdateEmbroideryProjectMutation, useTransitionEmbroideryProjectMutation, useCompleteEmbroideryProjectMutation, useCorrectEmbroideryStatusEventMutation, useEmbroideryCoverQuery, useCreateEmbroideryProjectMutation, usePinEmbroideryProjectMutation, useEmbroideryDesignersQuery, useCreateEmbroideryDesignerMutation } = embroideryApi;
+export const { useEmbroideryPhotosQuery, useUploadEmbroideryImageMutation, useChangeEmbroideryCoverTypeMutation, useDeleteEmbroideryImageMutation, useEmbroideryEntriesQuery, useEmbroideryEntryQuery, useCreateEmbroideryEntryMutation, useUpdateEmbroideryEntryMutation, useDeleteEmbroideryEntryMutation, useEmbroideryProjectStatisticsQuery, useMyEmbroideryStatisticsQuery, useEmbroideryProjectForecastQuery, useEmbroideryProjectsQuery, useEmbroideryProjectSummaryQuery, useEmbroideryProjectQuery, useEmbroideryProgressQuery, useEmbroideryStatusEventsQuery, useUpdateEmbroideryProjectMutation, useTransitionEmbroideryProjectMutation, useCompleteEmbroideryProjectMutation, useCorrectEmbroideryStatusEventMutation, useEmbroideryCoverQuery, useCreateEmbroideryProjectMutation, usePinEmbroideryProjectMutation, useEmbroideryDesignersQuery, useCreateEmbroideryDesignerMutation } = embroideryApi;

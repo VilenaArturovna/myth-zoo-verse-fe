@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { useCreateEmbroideryDesignerMutation, useEmbroideryDesignersQuery } from './api';
 import { embroideryError, type Designer } from './model';
 
-export function DesignerPicker({ value, onChange }: { value: Designer | null; onChange: (designer: Designer | null) => void }) {
+export function DesignerPicker({ value, onChange, allowCreate = true }: { value: Designer | null; onChange: (designer: Designer | null) => void; allowCreate?: boolean }) {
   const [search, setSearch] = useState('');
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
@@ -33,11 +33,11 @@ export function DesignerPicker({ value, onChange }: { value: Designer | null; on
         {results.currentData?.total === 0 && <p>Дизайнеры не найдены.</p>}
         {results.currentData && results.currentData.total > 24 && <div className="embroidery-pagination"><Button type="button" variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>Назад</Button><span>{page}</span><Button type="button" variant="outline" disabled={page * 24 >= results.currentData.total} onClick={() => setPage(page + 1)}>Далее</Button></div>}
       </>}
-      {search.trim() && <Button type="button" variant="outline" disabled={creation.isLoading || q !== search.trim() || results.isFetching || !!results.error} onClick={() => void add()}>{creation.isLoading ? 'Добавляем…' : `Добавить «${search.trim()}»`}</Button>}
+      {allowCreate && search.trim() && <Button type="button" variant="outline" disabled={creation.isLoading || q !== search.trim() || results.isFetching || !!results.error} onClick={() => void add()}>{creation.isLoading ? 'Добавляем…' : `Добавить «${search.trim()}»`}</Button>}
       <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Закрыть поиск</Button>
     </div>}
     {message && <p role="status" className="field-hint">{message}</p>}
     {suggestions.length > 0 && <div className="embroidery-designer-results"><p>В справочнике есть похожие названия. Можно выбрать одно из них:</p>{suggestions.map(designer => <Button type="button" variant="outline" key={designer.id} onClick={() => select(designer)}>{designer.name}</Button>)}</div>}
-    <p className="field-hint">Выберите результат поиска или добавьте новое название в справочник.</p>
+    <p className="field-hint">{allowCreate ? 'Выберите результат поиска или добавьте новое название в справочник.' : 'Выберите дизайнера из результатов поиска.'}</p>
   </div>;
 }

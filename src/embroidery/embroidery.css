@@ -17,6 +17,8 @@
 .embroidery-card-link { display: block; flex: 1; }
 .embroidery-cover { display: grid; place-items: center; aspect-ratio: 4/3; background: var(--sage); padding: 24px; text-align: center; overflow-wrap: anywhere; font-size: 22px; }
 .embroidery-cover span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.embroidery-cover-image { position: relative; padding: 0; }
+.embroidery-cover-image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .embroidery-cover-preview { position: relative; }
 .embroidery-cover-preview img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: contain; background: var(--sage); }
 .embroidery-cover-preview > button, .embroidery-cover-preview > [role="status"] { margin: 8px; max-width: calc(100% - 16px); }
@@ -86,3 +88,69 @@
   .embroidery-dialog-actions > button { flex: 1 1 120px; white-space: normal; }
 }
 .embroidery-danger-action { color: var(--destructive); background: var(--card); border: 1px solid var(--destructive); }
+
+.embroidery-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.embroidery-day { margin-top: 20px; }
+.embroidery-day > ul, .embroidery-stitch-list, .embroidery-statistic-buckets { list-style: none; margin: 0; padding: 0; }
+.embroidery-entry { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.embroidery-entry > div { min-width: 0; overflow-wrap: anywhere; }
+.embroidery-stitch-list { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; }
+.embroidery-entry-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.embroidery-entry-actions button { white-space: normal; }
+.embroidery-entry-dialog form { display: flex; flex-direction: column; gap: 16px; }
+.embroidery-entry-dialog .field { display: flex; flex-direction: column; min-width: 0; gap: 6px; }
+.embroidery-statistics-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; margin-block: 16px; }
+.embroidery-statistics > dl { margin-block: 16px; }
+.embroidery-statistic-buckets li { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 10px 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .embroidery-entry { flex-direction: column; }
+  .embroidery-entry-dialog .embroidery-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .embroidery-statistics-filters { grid-template-columns: minmax(0, 1fr); }
+}
+
+.embroidery-project-cover { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.embroidery-project-cover .embroidery-cover { border-radius: var(--radius-card); }
+.embroidery-cover-controls { display: flex; flex-direction: column; gap: 8px; }
+.embroidery-cover-controls button { white-space: normal; }
+.embroidery-thumbnail-open { display: flex; justify-content: center; align-items: center; width: 100%; min-height: 120px; border-radius: var(--radius-card); background: var(--sage); overflow: hidden; }
+.embroidery-thumbnail-open:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.embroidery-thumbnail-open img { display: block; width: auto; height: auto; max-width: 100%; max-height: 280px; object-fit: contain; }
+.embroidery-process-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.embroidery-process-grid figure { min-width: 0; margin: 0; }
+.embroidery-process-grid figcaption { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding-top: 8px; font-size: 12px; }
+.embroidery-process-grid .embroidery-thumbnail-open { height: 200px; }
+.embroidery-process-grid .embroidery-thumbnail-open img { max-height: 200px; }
+.embroidery-image-unavailable { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 12px; min-height: 120px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-card); }
+.embroidery-photo-dialog form, .embroidery-photo-dialog .field { display: flex; flex-direction: column; min-width: 0; gap: 12px; }
+.embroidery-photo-dialog select { width: 100%; padding: 10px; border: 1px solid var(--border); background: var(--card); border-radius: 6px; font: inherit; }
+.embroidery-photo-dialog input[type="file"] { max-width: 100%; min-width: 0; font: inherit; font-size: 13px; }
+.embroidery-selected-file p { overflow-wrap: anywhere; }
+.embroidery-replaced-preview { display: block; max-width: 120px; max-height: 100px; object-fit: contain; margin-block: 12px; }
+.embroidery-image-viewer { width: calc(100vw - 24px); max-width: none; height: calc(100dvh - 24px); max-height: none; padding: 16px; overflow: hidden; }
+.embroidery-image-viewer .dialog-heading { margin-bottom: 8px; }
+.embroidery-viewer-content { display: flex; flex-direction: column; height: calc(100% - 60px); min-height: 0; gap: 8px; }
+.embroidery-viewer-navigation, .embroidery-zoom-controls { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; flex-shrink: 0; }
+.embroidery-viewer-image { display: flex; flex-direction: column; min-height: 0; flex: 1; gap: 8px; }
+.embroidery-image-stage { display: flex; align-items: center; justify-content: center; flex: 1; min-height: 80px; overflow: hidden; touch-action: none; cursor: grab; border-radius: var(--radius-card); background: var(--background); }
+.embroidery-image-stage:active { cursor: grabbing; }
+.embroidery-image-stage img { display: block; flex-shrink: 0; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; user-select: none; transform-origin: center; }
+.embroidery-viewer-image > .field-hint { flex-shrink: 0; font-size: 12px; }
+@media (max-width: 600px) {
+  .embroidery-process-grid { grid-template-columns: minmax(0, 1fr); }
+  .embroidery-process-grid .embroidery-thumbnail-open { height: 220px; }
+  .embroidery-image-viewer { padding: 12px; }
+  .embroidery-image-viewer .dialog-heading h2 { font-size: 16px; }
+  .embroidery-image-viewer .dialog-heading { flex-wrap: nowrap; }
+  .embroidery-viewer-image > .field-hint { max-height: 48px; overflow-y: auto; }
+  .embroidery-zoom-controls { gap: 6px; }
+}
+
+.embroidery-nav { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 16px; }
+.embroidery-nav a { min-height: 44px; display: inline-flex; align-items: center; color: var(--muted-foreground); }
+.embroidery-nav a[aria-current="page"] { color: var(--primary); text-decoration: underline; text-underline-offset: 6px; }
+.embroidery-catalog-filters { margin-block: 20px; display: flex; flex-direction: column; gap: 16px; }
+.embroidery-catalog-filters details form { display: flex; flex-direction: column; gap: 16px; }
+.embroidery-stitched-filter { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.embroidery-stitched-filter input { width: 20px; height: 20px; accent-color: var(--primary); }
+.embroidery-load-more { display: flex; margin: 24px auto 0; min-width: 200px; }
+@media (max-width: 600px) { .embroidery-load-more { width: 100%; } .embroidery-catalog-filters { gap: 12px; } }

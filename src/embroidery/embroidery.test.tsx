@@ -1,3 +1,4 @@
+import { statisticsFixture, forecastFixture } from './testFixtures';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { configureStore } from '@reduxjs/toolkit';
@@ -12,7 +13,7 @@ import { statuses, type ProjectListItem, type ProjectSummary } from './model';
 
 const mocks = vi.hoisted(() => ({ request: vi.fn(), raw: vi.fn() }));
 vi.mock('@/auth/session', () => ({ sessionClient: { request: mocks.request, raw: mocks.raw } }));
-const project: ProjectListItem = { id: 'project-1', title: 'Лесная сказка', status: 'inProgress', trackingMode: 'stitches', visibility: 'public', designer: { id: 'd1', name: 'Риолис' }, article: '123', completedAt: null, createdAt: '2026-01-01', updatedAt: '2026-01-01', isPinned: false, pinnedPosition: null, progressPercentage: null, cover: null, progressPercent: null, completedNormalizedStitches: null, lastEntryDate: null };
+const project: ProjectListItem = { id: 'project-1', title: 'Лесная сказка', status: 'inProgress', trackingMode: 'stitches', visibility: 'public', designer: { id: 'd1', name: 'Риолис' }, article: '123', completedAt: null, createdAt: '2026-01-01', updatedAt: '2026-01-01', isPinned: false, pinnedPosition: null, progressPercentage: null, cover: null, progressPercent: null, completedNormalizedStitches: null, lastEntryDate: null, coverThumbnailUrl: null };
 let items: ProjectListItem[];
 let hasPremium: boolean;
 let summaryCounts: ProjectSummary['counts'] | null;
@@ -29,7 +30,11 @@ beforeEach(() => {
       counts: summaryCounts ?? Object.fromEntries(statuses.map(status => [status, items.filter(item => item.status === status).length])),
       freeLimits: { planned: 5, inProgress: 5, paused: 5, abandoned: 5, completed: null }, hasPremium,
     };
-    if (url.endsWith('/cover')) return { id: 'cover-1', thumbnailUrl: 'https://storage.test/thumbnail.webp', expiresIn: 300 };
+    if (url.includes('/statistics?')) return statisticsFixture;
+    if (url.includes('/forecast?')) return forecastFixture;
+    if (/\/entries\?/.test(url)) return { data: [], total: 0, page: 1, limit: 24 };
+    if (url.endsWith('/cover')) return null;
+    if (url.endsWith('/photos')) return { data: [] };
     if (url.includes('/progress?')) return { asOf: '2026-11-28', timeZone: 'UTC', progress: { trackingMode: 'stitches', percentage: null, normalizedCompleted: '0', normalizedPlanned: null } };
     if (url.endsWith('/status-events')) return [];
     if (url.startsWith('/embroidery/projects/my?')) {
@@ -66,6 +71,37 @@ function summaryCalls() { return mocks.request.mock.calls.filter(([url]) => url 
 async function newForm() { mount('/embroidery/new'); fill('Название *', 'Новая работа'); }
 
 describe('personal embroidery catalog', () => {
+  it('uses only the list thumbnail URL without any full-size or cover API requests', async () => {
+    items = [{ ...project, coverThumbnailUrl: 'https://storage.test/list-thumbnail.webp' }];
+    mount(); const image = await screen.findByRole('img', { name: `Обложка вышивки «${project.title}»` });
+    expect(image).toHaveAttribute('src', 'https://storage.test/list-thumbnail.webp'); expect(image).toHaveAttribute('loading', 'lazy');
+    expect(image.parentElement).toHaveClass('embroidery-cover'); expect(image.parentElement).toHaveClass('embroidery-cover-image');
+    expect(mocks.request.mock.calls).toHaveLength(2); expect(mocks.request.mock.calls.every(([url]) => url.startsWith('/embroidery/projects/my'))).toBe(true);
+  });
+  it('coalesces failed thumbnails into one list refresh and never loops on new broken URLs', async () => {
+    items = [project, { ...project, id: 'second', title: 'Вторая' }].map(item => ({ ...item, coverThumbnailUrl: `https://storage.test/${item.id}-expired` }));
+    mount(); const expired = await screen.findAllByRole('img');
+    items = items.map(item => ({ ...item, coverThumbnailUrl: `https://storage.test/${item.id}-fresh` }));
+    expired.forEach(image => fireEvent.error(image));
+    await waitFor(() => expect(screen.getAllByRole('img').every(image => image.getAttribute('src')?.endsWith('-fresh'))).toBe(true));
+    expect(listCalls()).toHaveLength(2); expect(summaryCalls()).toHaveLength(1);
+    screen.getAllByRole('img').forEach(image => fireEvent.error(image));
+    await waitFor(() => expect(screen.queryAllByRole('img')).toHaveLength(0)); expect(listCalls()).toHaveLength(2);
+  });
+  it('does not loop when refreshed data contains the identical broken URL', async () => {
+    items = [{ ...project, coverThumbnailUrl: 'https://storage.test/broken' }]; mount(); fireEvent.error(await screen.findByRole('img'));
+    await waitFor(() => expect(listCalls()).toHaveLength(2)); expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: project.title })).toBeInTheDocument();
+  });
+  it('refetches a cached list when it is reopened after signed URLs expire', async () => {
+    const clock = vi.spyOn(Date, 'now'); const now = Date.now(); clock.mockReturnValue(now);
+    items = [{ ...project, coverThumbnailUrl: 'https://storage.test/old-thumbnail' }]; const view = mount(); await screen.findByRole('img');
+    const store = stores.at(-1)!; view.unmount(); clock.mockReturnValue(now + 301000);
+    items = [{ ...project, coverThumbnailUrl: 'https://storage.test/new-thumbnail' }];
+    render(<Provider store={store}><MemoryRouter initialEntries={['/embroidery/my']}><MyEmbroideryPage /></MemoryRouter></Provider>);
+    await waitFor(() => expect(screen.getByRole('img')).toHaveAttribute('src', 'https://storage.test/new-thumbnail'));
+    expect(listCalls()).toHaveLength(2); expect(mocks.request.mock.calls.some(([url]) => url.endsWith('/cover'))).toBe(false); clock.mockRestore();
+  });
   it('renders the server progress and indicator without deriving it from quantities', async () => {
     items = [{ ...project, progressPercent: 42.125, totalCrosses: 10, completedNormalizedStitches: '999', lastEntryDate: '2026-11-28' }];
     mount(); await screen.findByText('Готовность: 42.125%');
@@ -147,14 +183,12 @@ describe('personal embroidery catalog', () => {
     expect(screen.getAllByRole('article')).toHaveLength(1); expect(listCalls().at(-1)?.[0]).toContain('page=2'); expect(summaryCalls()).toHaveLength(1);
     expect(mocks.request.mock.calls.some(([url]) => /\/(progress|statistics)(?:\?|$)/.test(url))).toBe(false);
   });
-  it('requests only existing cover thumbnails and lets a failed signed link be refreshed', async () => {
+  it('keeps the placeholder when cover metadata exists but the thumbnail URL is null', async () => {
     items = [{ ...project, cover: { id: 'cover-1', type: 'personal', width: 800, height: 600, mimeType: 'image/webp', uploadedAt: '2026-01-01' } }];
-    mount(); const image = await screen.findByRole('img', { name: /Обложка вышивки/ });
-    expect(image).toHaveAttribute('src', 'https://storage.test/thumbnail.webp');
-    expect(mocks.request.mock.calls.filter(([url]) => url.endsWith('/cover'))).toHaveLength(1);
-    fireEvent.error(image); fireEvent.click(screen.getByRole('button', { name: 'Обновить обложку' }));
-    await screen.findByRole('img', { name: /Обложка вышивки/ });
-    expect(mocks.request.mock.calls.filter(([url]) => url.endsWith('/cover'))).toHaveLength(2);
+    mount(); await screen.findByRole('heading', { name: project.title });
+    expect(screen.queryByRole('img', { name: /Обложка вышивки/ })).not.toBeInTheDocument();
+    expect(mocks.request.mock.calls.filter(([url]) => url.endsWith('/cover'))).toHaveLength(0);
+    expect(mocks.request.mock.calls).toHaveLength(2);
   });
   it('loads one paginated list and one shared summary, without per-card requests or statistics', async () => {
     mount(); await screen.findByRole('heading', { name: project.title });

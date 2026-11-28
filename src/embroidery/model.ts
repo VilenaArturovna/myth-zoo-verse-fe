@@ -1,4 +1,5 @@
 import { authError } from '@/auth/errors';
+import { safeApiMessage } from '@/app/apiErrors';
 
 export const statuses = ['inProgress', 'planned', 'paused', 'abandoned', 'completed'] as const;
 export type Status = typeof statuses[number];
@@ -28,6 +29,7 @@ export interface Project {
 export interface Page<T> { data: T[]; total: number; page: number; limit: number }
 // Calculated fields belong to GET /projects/my; detail and mutation DTOs do not include them.
 export interface ProjectListItem extends Project {
+  coverThumbnailUrl: string | null;
   progressPercent: number | null;
   completedNormalizedStitches: string | null;
   lastEntryDate: string | null;
@@ -112,7 +114,10 @@ export function createPayload(values: FormValues, designer?: Designer | null): C
   return { ...result, ...fields };
 }
 export function embroideryError(error: unknown): string {
-  const value = error as { status?: number; code?: string } | null;
+  const value = error as { status?: number; code?: string; message?: string } | null;
+  const message = safeApiMessage(value?.status ?? 0, value);
+  if (message) return message;
+  if (value?.code === 'EMBROIDERY_PERCENTAGE_LIMIT_EXCEEDED') return 'Суммарная готовность с учётом начального прогресса не может превышать 100%';
   if (value?.code === 'EMBROIDERY_STATUS_LIMIT_REACHED') return 'Достигнут лимит проектов в выбранном статусе. Выберите другой статус или проверьте доступ к премиуму.';
   if (value?.status === 409) return 'Данные изменились или достигнут лимит проектов. Обновите список и повторите.';
   if (value?.status === 404) return 'Вышивка не найдена или больше недоступна.';

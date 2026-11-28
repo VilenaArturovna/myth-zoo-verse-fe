@@ -46,6 +46,8 @@ describe('home', () => {
     expect(link('Войти')).toHaveAttribute('href', '/login');
     expect(link('Создать аккаунт')).toHaveAttribute('href', '/register');
     expect(link('Все отчёты')).toHaveAttribute('href', '/gallery');
+    expect(link('Общий каталог')).toHaveAttribute('href', '/embroidery/catalog');
+    expect(screen.queryByRole('link', { name: 'Дневник вышивки' })).not.toBeInTheDocument();
     expect(screen.queryByText('Вы вышили')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveClass('page-title');
     expect(document.querySelector('.welcome-heading')).toBeNull();
@@ -86,6 +88,7 @@ describe('home', () => {
       ['Все отчёты', 'catalog-hoop.webp', '/gallery'],
       ['Цветочный бутик', 'flower-cart.webp', null],
       ['Дневник вышивки', 'embroidery-diary.webp', '/embroidery/my'],
+      ['Общий каталог', 'catalog-hoop.webp', '/embroidery/catalog'],
     ] as const;
     for (const [title, file, destination] of cards) {
       const card = screen.getByRole('heading', { name: title }).closest<HTMLElement>('.home-section-card')!;
@@ -186,7 +189,7 @@ describe('home', () => {
   it('groups the draft before existing sections and preserves accessible card destinations', () => {
     mount(<WorldPage />);
     const sections = screen.getByRole('region', { name: 'Ваше пространство' });
-    expect(within(sections).getAllByRole('link').map(item => item.getAttribute('href'))).toEqual(['/reports', '/gallery', '/embroidery/my']);
+    expect(within(sections).getAllByRole('link').map(item => item.getAttribute('href'))).toEqual(['/reports', '/gallery', '/embroidery/my', '/embroidery/catalog']);
     expect(within(sections).getByRole('link', { name: 'Мои отчёты' })).toContainElement(screen.getByRole('heading', { name: 'Мои отчёты' }));
     expect(within(sections).getAllByText('Скоро')).toHaveLength(1);
     const draft = screen.getByRole('region', { name: 'Продолжим вышивать' });

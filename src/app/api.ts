@@ -5,12 +5,12 @@ import { ApiError } from '@/auth/errors';
 import type { Credentials, Registration, TelegramAttempt, User } from '@/auth/types';
 
 interface ApiRequest { url: string; body?: unknown; protected?: boolean; method?: string }
-const baseQuery: BaseQueryFn<ApiRequest, unknown, { status: number; code?: string }> = async ({ url, body, protected: isProtected, method }) => {
+const baseQuery: BaseQueryFn<ApiRequest, unknown, { status: number; code?: string; message?: string }> = async ({ url, body, protected: isProtected, method }) => {
   try {
     const options: RequestInit = { method: method || (body === undefined ? 'GET' : 'POST'), ...(body === undefined ? {} : { body: body instanceof FormData ? body : JSON.stringify(body) }) };
     const data = await (isProtected ? sessionClient.request(url, options) : sessionClient.raw(url, options));
     return { data };
-  } catch (error) { return { error: { status: error instanceof ApiError ? error.status : 0, code: error instanceof ApiError ? error.code : undefined } }; }
+  } catch (error) { return { error: { status: error instanceof ApiError ? error.status : 0, code: error instanceof ApiError ? error.code : undefined, ...(error instanceof ApiError && error.safeMessage ? { message: error.safeMessage } : {}) } }; }
 };
 const sessionMutation = async (run: () => Promise<User | void>) => {
   try { return { data: await run() }; }
@@ -18,7 +18,7 @@ const sessionMutation = async (run: () => Promise<User | void>) => {
 };
 export const api = createApi({
   reducerPath: 'api', baseQuery,
-  tagTypes: ['Reports', 'Report', 'User', 'Photo', 'ReviewQueueCount', 'EmbroideryProjects', 'EmbroideryProject', 'EmbroideryDesigners'],
+  tagTypes: ['Reports', 'Report', 'User', 'Photo', 'ReviewQueueCount', 'EmbroideryProjects', 'EmbroideryProject', 'EmbroideryDesigners', 'EmbroideryImages'],
   endpoints: builder => ({
     login: builder.mutation<User | void, Credentials>({ queryFn: body => sessionMutation(() => sessionClient.login('/auth/login', body)) }),
     logout: builder.mutation<User | void, void>({ queryFn: () => sessionMutation(() => sessionClient.logout()) }),

@@ -1,4 +1,5 @@
 import { createPayload, defaults, embroideryError, formatEntryDate, stitchKinds, textFields, integerFields, decimalFields, type Designer, type FormValues, type Project, type Status } from './model';
+import { safeApiMessage } from '@/app/apiErrors';
 
 export interface StatusEvent {
   id: string;
@@ -16,6 +17,11 @@ export interface ProgressResponse {
     percentage: string | null;
     normalizedCompleted: string | null;
     normalizedPlanned: string | null;
+    remainingNormalized?: string | null;
+    completedStitches?: Record<string, string> | null;
+    entryCount?: string;
+    time?: { recordedMinutes: string; initialMinutes: string; diaryMinutes: string; entriesWithoutTime: string; entriesWithZeroTime: string; allEntriesHaveTime: boolean | null };
+    hourlySpeed?: { rate: { value: string; numerator: string; denominator: string } | null; reason: string | null };
   };
 }
 export interface StatusDate { effectiveDate: string; timeZone: string }
@@ -55,6 +61,8 @@ export function formatCompletionDate(value: string | null | undefined) {
 }
 export function historyError(error: unknown) {
   const value = error as { status?: number; code?: string } | null;
+  const message = safeApiMessage(value?.status ?? 0, value);
+  if (message) return message;
   if (value?.code === 'EMBROIDERY_STATUS_LIMIT_REACHED') return embroideryError(error);
   if (value?.status === 400 || value?.status === 409 || value?.status === 422) return 'Сервер отклонил изменение. Проверьте хронологию переходов и даты дневниковых записей: запись не должна оказаться вне периода работы. Обновите историю, если её изменили в другой вкладке.';
   return embroideryError(error);

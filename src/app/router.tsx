@@ -16,6 +16,9 @@ import GalleryReportPage from '@/pages/GalleryReportPage';
 import MyEmbroideryPage from '@/embroidery/MyEmbroideryPage';
 import NewEmbroideryPage from '@/embroidery/ProjectForm';
 import EmbroideryProjectPage from '@/embroidery/EmbroideryProjectPage';
+import EmbroideryStatisticsPage from '@/embroidery/EmbroideryStatisticsPage';
+import EmbroideryCatalogPage from '@/embroidery/EmbroideryCatalogPage';
+import PublicEmbroideryProjectPage from '@/embroidery/PublicEmbroideryProjectPage';
 
 export const router = createBrowserRouter([{
   element: <Layout />, errorElement: <RouteError />, children: [
@@ -28,9 +31,12 @@ export const router = createBrowserRouter([{
     { path: '/auth/reset-password', element: <TokenPage reset /> },
     { path: '/gallery', element: <GalleryPage /> },
     { path: '/gallery/:id', element: <GalleryReportPage /> },
+    { path: '/embroidery/catalog', element: <EmbroideryCatalogPage /> },
+    { path: '/embroidery/catalog/:id', element: <PublicEmbroideryProjectPage /> },
     { element: <ProtectedRoute />, children: [
       { path: '/embroidery/my', element: <MyEmbroideryPage /> },
       { path: '/embroidery/new', element: <NewEmbroideryPage /> },
+      { path: '/embroidery/statistics', element: <EmbroideryStatisticsPage /> },
       { path: '/embroidery/projects/:id', element: <EmbroideryProjectPage /> },
       { path: '/profile', element: <ProfilePage /> },
       { path: '/reports', element: <ReportsPage /> },

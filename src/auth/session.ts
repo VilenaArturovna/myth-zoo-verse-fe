@@ -1,4 +1,5 @@
 import { ApiError } from './errors';
+import { safeApiMessage } from '@/app/apiErrors';
 import { apiBaseUrl } from '@/app/apiUrl';
 import type { Session, User } from './types';
 
@@ -19,7 +20,7 @@ export function createSessionClient(baseUrl: string, fetcher: typeof fetch = (..
       const data: unknown = await response.json().catch(() => null);
       if (!response.ok) {
         const code = data && typeof data === 'object' && 'code' in data && typeof data.code === 'string' ? data.code : undefined;
-        throw new ApiError(response.status, code);
+        throw new ApiError(response.status, code, path.startsWith('/embroidery/') ? safeApiMessage(response.status, data) : undefined);
       }
       return data as T;
     } catch (error) {
