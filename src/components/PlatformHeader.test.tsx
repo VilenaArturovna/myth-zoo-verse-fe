@@ -43,14 +43,15 @@ describe('shared platform header', () => {
   });
   it.each([user, null])('opens the same three platform sections for an ordinary user or guest', async currentUser => {
     mount(currentUser); const menu = within(await openMenu());
-    expect(menu.getAllByRole('menuitem').map(item => item.textContent)).toEqual(['Главная', 'Цветочный бутикСкоро', 'Каталог вышивокСкоро']);
+    expect(menu.getAllByRole('menuitem').map(item => item.textContent)).toEqual(['Главная', 'Цветочный бутикСкоро', 'Мои вышивки']);
     expect(menu.getByRole('menuitem', { name: 'Главная' })).toHaveAttribute('href', '/');
-    expect(menu.getAllByText('Скоро')).toHaveLength(2);
+    expect(menu.getByRole('menuitem', { name: 'Мои вышивки' })).toHaveAttribute('href', '/embroidery/my');
+    expect(menu.getAllByText('Скоро')).toHaveLength(1);
     for (const name of ['Мои отчёты', 'Все отчёты', 'Проверка отчётов', 'Профиль', 'Выход', 'Настройки', 'Отчёты']) expect(menu.queryByText(name)).not.toBeInTheDocument();
   });
   it('marks future sections disabled and does not create links or navigate to them', async () => {
     mount(user, '/profile'); const menu = within(await openMenu());
-    for (const name of ['Цветочный бутик Скоро', 'Каталог вышивок Скоро']) {
+    for (const name of ['Цветочный бутик Скоро']) {
       const item = menu.getByRole('menuitem', { name }); expect(item).toHaveAttribute('aria-disabled', 'true'); expect(item).not.toHaveAttribute('href');
       expect(item.querySelector('a')).toBeNull(); fireEvent.click(item); expect(screen.getByTestId('path')).toHaveTextContent('/profile');
     }

@@ -10,7 +10,7 @@ export function PlatformMenu({ buttonClassName = '', menuClassName = '' }: { but
     <DropdownMenuContent className={`platform-menu ${menuClassName}`} align="start">
       <DropdownMenuItem asChild><Link to="/"><House aria-hidden="true" /><span>Главная</span></Link></DropdownMenuItem>
       <DropdownMenuItem disabled><Flower2 aria-hidden="true" /><span>Цветочный бутик</span><span className="platform-menu-soon">Скоро</span></DropdownMenuItem>
-      <DropdownMenuItem disabled><BookOpen aria-hidden="true" /><span>Каталог вышивок</span><span className="platform-menu-soon">Скоро</span></DropdownMenuItem>
+      <DropdownMenuItem asChild><Link to="/embroidery/my"><BookOpen aria-hidden="true" /><span>Мои вышивки</span></Link></DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>;
 }

@@ -79,13 +79,13 @@ describe('home', () => {
     expect(screen.queryByText('Стежок за стежком — в своём ритме. Продолжим вашу работу?')).not.toBeInTheDocument();
     expect(greeting.closest('.dashboard-welcome')).toHaveAttribute('data-long-greeting', 'false');
   });
-  it('maps section illustrations to existing routes and keeps the diary and boutique unavailable', () => {
+  it('maps section illustrations to existing routes and opens the diary and keeps the boutique unavailable', () => {
     mount(<WorldPage />);
     const cards = [
       ['Мои отчёты', 'reports-clipboard.webp', '/reports'],
       ['Все отчёты', 'catalog-hoop.webp', '/gallery'],
       ['Цветочный бутик', 'flower-cart.webp', null],
-      ['Дневник вышивки', 'embroidery-diary.webp', null],
+      ['Дневник вышивки', 'embroidery-diary.webp', '/embroidery/my'],
     ] as const;
     for (const [title, file, destination] of cards) {
       const card = screen.getByRole('heading', { name: title }).closest<HTMLElement>('.home-section-card')!;
@@ -178,7 +178,7 @@ describe('home', () => {
   });
   it('shows future sections without active buttons or links', () => {
     mount(<WorldPage />);
-    for (const title of ['Цветочный бутик', 'Дневник вышивки']) {
+    for (const title of ['Цветочный бутик']) {
       const card = screen.getByRole('heading', { name: title }).closest('article')!;
       expect(within(card).queryByRole('button')).not.toBeInTheDocument(); expect(within(card).queryByRole('link')).not.toBeInTheDocument();
     }
@@ -186,9 +186,9 @@ describe('home', () => {
   it('groups the draft before existing sections and preserves accessible card destinations', () => {
     mount(<WorldPage />);
     const sections = screen.getByRole('region', { name: 'Ваше пространство' });
-    expect(within(sections).getAllByRole('link').map(item => item.getAttribute('href'))).toEqual(['/reports', '/gallery']);
+    expect(within(sections).getAllByRole('link').map(item => item.getAttribute('href'))).toEqual(['/reports', '/gallery', '/embroidery/my']);
     expect(within(sections).getByRole('link', { name: 'Мои отчёты' })).toContainElement(screen.getByRole('heading', { name: 'Мои отчёты' }));
-    expect(within(sections).getAllByText('Скоро')).toHaveLength(2);
+    expect(within(sections).getAllByText('Скоро')).toHaveLength(1);
     const draft = screen.getByRole('region', { name: 'Продолжим вышивать' });
     expect(within(draft).getByRole('link', { name: 'Сдать отчёт' })).toHaveAttribute('href', '/reports/draft');
     expect(draft.compareDocumentPosition(sections) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

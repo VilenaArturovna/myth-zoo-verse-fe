@@ -1,0 +1,88 @@
+.embroidery-page { padding-top: 28px; }
+.embroidery-page .page-title { overflow-wrap: anywhere; }
+.embroidery-page .page-heading { flex-wrap: wrap; gap: 16px; }
+.embroidery-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0; }
+.embroidery-tab { padding: 10px 14px; min-height: 44px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--card); text-align: left; }
+.embroidery-tab[aria-pressed="true"] { background: var(--lavender); border-color: var(--primary); }
+.embroidery-tab span { margin-left: 6px; font-variant-numeric: tabular-nums; }
+.embroidery-filters, .embroidery-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.embroidery-search, .embroidery-pagination, .embroidery-selected { display: flex; align-items: center; gap: 12px; }
+.embroidery-page .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.embroidery-page select, .embroidery-page textarea { min-width: 0; max-width: 100%; width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--border); background: var(--card); border-radius: 6px; font: inherit; }
+.embroidery-page textarea { min-height: 100px; resize: vertical; }
+.embroidery-page select:focus-visible, .embroidery-page textarea:focus-visible, .embroidery-tab:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.embroidery-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.embroidery-total { margin: 16px 0; }
+.embroidery-card { min-width: 0; border: 1px solid var(--border); background: var(--card); border-radius: var(--radius-card); overflow: hidden; display: flex; flex-direction: column; }
+.embroidery-card-link { display: block; flex: 1; }
+.embroidery-cover { display: grid; place-items: center; aspect-ratio: 4/3; background: var(--sage); padding: 24px; text-align: center; overflow-wrap: anywhere; font-size: 22px; }
+.embroidery-cover span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.embroidery-cover-preview { position: relative; }
+.embroidery-cover-preview img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: contain; background: var(--sage); }
+.embroidery-cover-preview > button, .embroidery-cover-preview > [role="status"] { margin: 8px; max-width: calc(100% - 16px); }
+.embroidery-card-info { display: flex; flex-direction: column; gap: 8px; padding: 20px; overflow-wrap: anywhere; }
+.embroidery-card-info h2 { font-size: 20px; }
+.embroidery-card-progress { display: flex; flex-direction: column; gap: 4px; }
+.embroidery-card-progress progress { display: block; width: 100%; height: 8px; border: 0; border-radius: 6px; overflow: hidden; appearance: none; background: var(--lavender); accent-color: var(--primary); }
+.embroidery-card-progress progress::-webkit-progress-bar { background: var(--lavender); border-radius: 6px; }
+.embroidery-card-progress progress::-webkit-progress-value { background: var(--primary); border-radius: 6px; }
+.embroidery-card-progress progress::-moz-progress-bar { background: var(--primary); border-radius: 6px; }
+.embroidery-status { color: var(--muted-foreground); font-size: 13px; }
+.embroidery-card-actions { border-top: 1px solid var(--border); padding: 12px; }
+.embroidery-card-actions details { margin-top: 8px; }
+.embroidery-card-actions .field { margin-block: 10px; }
+.embroidery-card > .field-error { padding: 12px; }
+.embroidery-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; background: var(--sage); }
+.embroidery-pagination { justify-content: center; flex-wrap: wrap; margin-top: 24px; }
+.embroidery-form-page { max-width: 840px; }
+.embroidery-form-page > h1 { margin: 16px 0 24px; }
+.embroidery-form-fieldset { border: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.embroidery-form-section { display: flex; flex-direction: column; gap: 18px; }
+.embroidery-page summary { cursor: pointer; min-height: 28px; font-weight: 600; }
+.embroidery-page details[open] > summary { margin-bottom: 16px; }
+.embroidery-page details > .field-hint { margin-bottom: 12px; }
+.embroidery-page .embroidery-fields + .embroidery-fields { margin-top: 16px; }
+.embroidery-save { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; padding: 12px 0; }
+.embroidery-selected { justify-content: space-between; overflow-wrap: anywhere; }
+.embroidery-designer-results { display: flex; flex-direction: column; align-items: stretch; gap: 6px; border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+.embroidery-designer-results button { height: auto; white-space: normal; overflow-wrap: anywhere; }
+.embroidery-characteristics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.embroidery-characteristics dt { font-size: 13px; color: var(--muted-foreground); }
+.embroidery-characteristics dd { overflow-wrap: anywhere; }
+.embroidery-prose { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 950px) { .embroidery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .embroidery-grid, .embroidery-filters, .embroidery-fields, .embroidery-characteristics { grid-template-columns: minmax(0, 1fr); }
+  .embroidery-tabs { gap: 6px; }
+  .embroidery-tab { flex: 1 1 140px; font-size: 13px; padding: 10px; }
+  .embroidery-save { position: sticky; bottom: 0; background: var(--background); padding: 12px 0; z-index: 2; }
+  .embroidery-save > button { flex: 1; }
+  .embroidery-cover { aspect-ratio: 16/9; }
+  .embroidery-cover-preview img { aspect-ratio: 16/9; }
+}
+
+.embroidery-project-page { max-width: 1000px; display: flex; flex-direction: column; gap: 20px; }
+.embroidery-project-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.embroidery-project-heading > div { min-width: 0; overflow-wrap: anywhere; }
+.embroidery-project-heading > button { flex-shrink: 0; }
+.embroidery-project-overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; }
+.embroidery-project-overview > .embroidery-cover, .embroidery-project-overview > .embroidery-cover-preview { border-radius: var(--radius-card); overflow: hidden; }
+.embroidery-project-actions, .embroidery-dialog-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.embroidery-project-actions > button { white-space: normal; }
+.embroidery-history ol { list-style: none; padding: 0; margin: 16px 0 0; }
+.embroidery-history li { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border-left: 2px solid var(--primary); padding: 12px 0 12px 16px; }
+.embroidery-history li > div { min-width: 0; overflow-wrap: anywhere; }
+.embroidery-history li > button { white-space: normal; flex-shrink: 0; max-width: 45%; }
+.embroidery-status-dialog form { display: flex; flex-direction: column; gap: 18px; }
+.embroidery-status-dialog .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.embroidery-status-dialog select { width: 100%; min-width: 0; padding: 12px; border: 1px solid var(--border); background: var(--card); border-radius: 6px; font: inherit; }
+.embroidery-terminal-note { border-left: 3px solid var(--destructive); padding-left: 12px; }
+@media (max-width: 600px) {
+  .embroidery-project-heading { flex-direction: column; }
+  .embroidery-project-overview { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .embroidery-project-overview > .embroidery-cover, .embroidery-project-overview .embroidery-cover-preview img { max-height: 220px; }
+  .embroidery-history li { flex-direction: column; }
+  .embroidery-history li > button { max-width: 100%; }
+  .embroidery-dialog-actions > button { flex: 1 1 120px; white-space: normal; }
+}
+.embroidery-danger-action { color: var(--destructive); background: var(--card); border: 1px solid var(--destructive); }

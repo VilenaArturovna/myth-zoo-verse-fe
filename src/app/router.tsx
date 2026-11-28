@@ -13,6 +13,9 @@ import RegisterPage from '@/pages/RegisterPage';
 import { EmailRequestPage, TokenPage } from '@/pages/RecoveryPage';
 import GalleryPage from '@/pages/GalleryPage';
 import GalleryReportPage from '@/pages/GalleryReportPage';
+import MyEmbroideryPage from '@/embroidery/MyEmbroideryPage';
+import NewEmbroideryPage from '@/embroidery/ProjectForm';
+import EmbroideryProjectPage from '@/embroidery/EmbroideryProjectPage';
 
 export const router = createBrowserRouter([{
   element: <Layout />, errorElement: <RouteError />, children: [
@@ -26,6 +29,9 @@ export const router = createBrowserRouter([{
     { path: '/gallery', element: <GalleryPage /> },
     { path: '/gallery/:id', element: <GalleryReportPage /> },
     { element: <ProtectedRoute />, children: [
+      { path: '/embroidery/my', element: <MyEmbroideryPage /> },
+      { path: '/embroidery/new', element: <NewEmbroideryPage /> },
+      { path: '/embroidery/projects/:id', element: <EmbroideryProjectPage /> },
       { path: '/profile', element: <ProfilePage /> },
       { path: '/reports', element: <ReportsPage /> },
       { path: '/reports/new', element: <NewReportPage /> },

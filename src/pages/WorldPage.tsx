@@ -25,7 +25,7 @@ function FutureSections({ withReports = false }: { withReports?: boolean }) {
         <HomeSectionCard title="Все отчёты" description="Вдохновение в работах участников" theme="sage" illustration="/images/watercolor/catalog-hoop.webp" to="/gallery" />
       </>}
       <HomeSectionCard title="Цветочный бутик" description="Место для будущей игры" theme="peach" illustration="/images/watercolor/flower-cart.webp" comingSoon />
-      <HomeSectionCard title="Дневник вышивки" description="Будущая коллекция для вдохновения" theme="neutral" illustration="/images/watercolor/embroidery-diary.webp" comingSoon />
+      <HomeSectionCard title="Дневник вышивки" description="Ваши вышивки и творческие планы" theme="neutral" illustration="/images/watercolor/embroidery-diary.webp" to="/embroidery/my" />
     </div>
   </section>;
 }

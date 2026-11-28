@@ -18,7 +18,7 @@ const sessionMutation = async (run: () => Promise<User | void>) => {
 };
 export const api = createApi({
   reducerPath: 'api', baseQuery,
-  tagTypes: ['Reports', 'Report', 'User', 'Photo', 'ReviewQueueCount'],
+  tagTypes: ['Reports', 'Report', 'User', 'Photo', 'ReviewQueueCount', 'EmbroideryProjects', 'EmbroideryProject', 'EmbroideryDesigners'],
   endpoints: builder => ({
     login: builder.mutation<User | void, Credentials>({ queryFn: body => sessionMutation(() => sessionClient.login('/auth/login', body)) }),
     logout: builder.mutation<User | void, void>({ queryFn: () => sessionMutation(() => sessionClient.logout()) }),
